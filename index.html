@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#242820">
-  <meta name="description" content="Avenfold Construction. Custom homes, thoughtful renovations, and a hands-on building process.">
-  <title>Avenfold Construction | Custom Homes & Renovations</title>
+  <meta name="description" content="Avenfold Construction. Custom homes, interior renovations, offices, and apartment buildings.">
+  <title>Avenfold Construction | Custom Homes, Renovations &amp; Commercial Construction</title>
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,11 +36,50 @@
         <p class="eyebrow"><span></span> CUSTOM HOME BUILDERS</p>
         <h1 id="hero-title">Well built.<br><em>Well lived.</em></h1>
         <p class="hero-intro">Custom homes and considered renovations, with a builder involved from the first conversation to the final walk-through.</p>
-        <a class="primary" href="#work">Explore our work <span aria-hidden="true">↘</span></a>
+        <a class="primary" href="#builds">Watch the builds <span aria-hidden="true">↘</span></a>
       </div>
       <div class="hero-foot">
         <a href="#work"><span aria-hidden="true">↓</span> SCROLL TO EXPLORE</a>
         <span>THE PAVILION <i></i> CONCEPT RESIDENCE</span>
+      </div>
+    </section>
+
+    <section class="builds" id="builds" aria-labelledby="builds-title">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <div>
+            <p class="eyebrow"><span></span> CONSTRUCTION IN MOTION</p>
+            <h2 id="builds-title">Watch it <em>take shape.</em></h2>
+          </div>
+          <p>See how a framed or stripped-back space becomes a finished building. Explore four illustrated construction concepts.</p>
+        </div>
+
+        <div class="build-grid">
+          <div class="build-selector">
+            <div class="build-options" role="group" aria-label="Choose a construction concept" hidden>
+              <button type="button" data-build="house" aria-pressed="true">Custom home <span aria-hidden="true">↗</span></button>
+              <button type="button" data-build="renovation" aria-pressed="false">Interior renovation <span aria-hidden="true">↗</span></button>
+              <button type="button" data-build="office" aria-pressed="false">Office building <span aria-hidden="true">↗</span></button>
+              <button type="button" data-build="apartment" aria-pressed="false">Apartment building <span aria-hidden="true">↗</span></button>
+            </div>
+            <p class="build-description" aria-live="polite">An exposed timber frame becomes a finished home with stone, oak cladding, and broad glazed openings.</p>
+          </div>
+          <figure class="build-figure">
+            <div class="build-stage">
+              <img class="build-before" src="./assets/house-started.webp" width="768" height="512" alt="" loading="lazy">
+              <img class="build-after" src="./assets/house-finished.webp" width="768" height="512" alt="Completed custom home, shown beside its exposed timber frame" loading="lazy">
+              <div class="build-divider" aria-hidden="true"></div>
+            </div>
+            <figcaption class="build-controls" hidden>
+              <button class="build-play" type="button">Play transformation <span aria-hidden="true">▶</span></button>
+              <div class="build-range">
+                <label class="sr-only" for="build-progress">Show percentage of completed building</label>
+                <input id="build-progress" type="range" min="0" max="100" value="52">
+                <div aria-hidden="true"><span>UNDER CONSTRUCTION</span><span>COMPLETED</span></div>
+              </div>
+            </figcaption>
+          </figure>
+        </div>
       </div>
     </section>
 
@@ -85,7 +124,7 @@
         <div data-reveal>
           <p class="eyebrow"><span></span> SERVICES</p>
           <h2 id="services-title">How we <em>build.</em></h2>
-          <p>Bring us in early to plan a new home or rethink the one you already live in.</p>
+          <p>Bring us in early to plan a home, renovation, workplace, or apartment building.</p>
         </div>
         <div class="service-list" data-reveal>
           <details open>
@@ -99,6 +138,10 @@
           <details>
             <summary>Preconstruction <span aria-hidden="true"></span></summary>
             <p>We work through site conditions, budget, sequence, and materials with you and your design team before work begins.</p>
+          </details>
+          <details>
+            <summary>Offices &amp; apartments <span aria-hidden="true"></span></summary>
+            <p>We coordinate structure, building systems, and finishes for workplaces and multi-unit residential buildings.</p>
           </details>
         </div>
       </div>
@@ -125,7 +168,7 @@
           <label for="project-type">What are you planning?</label>
           <select id="project-type" name="type" required>
             <option value="">Select a project type</option>
-            <option>Custom home</option><option>Renovation or addition</option><option>Preconstruction planning</option>
+            <option>Custom home</option><option>Renovation or addition</option><option>Preconstruction planning</option><option>Office building</option><option>Apartment building</option>
           </select>
           <label for="project-notes">What should the builder know?</label>
           <textarea id="project-notes" name="notes" rows="3" required placeholder="Location, scope, and ideal timeline"></textarea>
@@ -160,4 +203,3 @@
   </dialog>
 </body>
 </html>
-

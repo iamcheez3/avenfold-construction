@@ -84,3 +84,97 @@ brief.addEventListener('submit', (event) => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   brief.querySelector('.form-status').textContent = 'Your brief is ready to share.';
 });
+
+const buildStage = document.querySelector('.build-stage');
+const buildBefore = buildStage.querySelector('.build-before');
+const buildAfter = buildStage.querySelector('.build-after');
+const buildOptions = document.querySelector('.build-options');
+const buildControls = document.querySelector('.build-controls');
+const buildDescription = document.querySelector('.build-description');
+const buildPlay = document.querySelector('.build-play');
+const buildProgress = document.querySelector('#build-progress');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const buildDescriptions = {
+  house: 'An exposed timber frame becomes a finished home with stone, oak cladding, and broad glazed openings.',
+  renovation: 'An interior stripped back to the studs becomes a living room with oak joinery, warm plaster, and a stone fireplace.',
+  office: 'Concrete slabs and columns give way to a glazed office with a landscaped street entrance.',
+  apartment: 'An exposed concrete frame gains a stone facade, glass balconies, and planted terraces.'
+};
+let animationFrame = 0;
+let selection = 0;
+
+function showBuildProgress(value) {
+  buildProgress.value = Math.round(value);
+  buildStage.style.setProperty('--progress', value + '%');
+  buildStage.toggleAttribute('data-edge', value === 0 || value === 100);
+}
+
+function stopBuildAnimation() {
+  cancelAnimationFrame(animationFrame);
+  animationFrame = 0;
+  buildPlay.firstChild.nodeValue = 'Play transformation ';
+  buildPlay.querySelector('span').textContent = '▶';
+}
+
+buildOptions.hidden = buildControls.hidden = false;
+buildProgress.addEventListener('input', () => {
+  stopBuildAnimation();
+  showBuildProgress(Number(buildProgress.value));
+});
+reducedMotion.addEventListener('change', () => {
+  if (reducedMotion.matches && animationFrame) {
+    stopBuildAnimation();
+    showBuildProgress(100);
+  }
+});
+buildPlay.addEventListener('click', () => {
+  if (animationFrame) {
+    stopBuildAnimation();
+    return;
+  }
+  if (reducedMotion.matches) {
+    showBuildProgress(Number(buildProgress.value) === 100 ? 0 : 100);
+    return;
+  }
+
+  showBuildProgress(0);
+  buildPlay.firstChild.nodeValue = 'Pause transformation ';
+  buildPlay.querySelector('span').textContent = 'Ⅱ';
+  const start = performance.now();
+  function animateBuild(now) {
+    const fraction = Math.min((now - start) / 3000, 1);
+    showBuildProgress(100 * (fraction * fraction * (3 - 2 * fraction)));
+    if (fraction < 1) animationFrame = requestAnimationFrame(animateBuild);
+    else stopBuildAnimation();
+  }
+  animationFrame = requestAnimationFrame(animateBuild);
+});
+
+buildOptions.addEventListener('click', async (event) => {
+  const button = event.target.closest('button[data-build]');
+  if (!button) return;
+
+  const currentSelection = ++selection;
+  const { build } = button.dataset;
+  const before = new Image();
+  const after = new Image();
+  before.src = './assets/' + build + '-started.webp';
+  after.src = './assets/' + build + '-finished.webp';
+  try {
+    await Promise.all([before.decode(), after.decode()]);
+  } catch {
+    if (currentSelection === selection) buildDescription.textContent = 'This view could not load. Select the project to retry.';
+    return;
+  }
+  if (currentSelection !== selection) return;
+
+  stopBuildAnimation();
+  for (const option of buildOptions.querySelectorAll('button')) {
+    option.setAttribute('aria-pressed', String(option === button));
+  }
+  buildBefore.src = before.src;
+  buildAfter.src = after.src;
+  buildAfter.alt = 'Completed ' + button.firstChild.textContent.trim().toLowerCase() + ' beside its construction-stage view';
+  buildDescription.textContent = buildDescriptions[build];
+  showBuildProgress(52);
+});
