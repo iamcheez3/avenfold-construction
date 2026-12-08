@@ -1,4 +1,4 @@
-﻿const menu = document.querySelector('.menu');
+const menu = document.querySelector('.menu');
 const nav = document.querySelector('#site-nav');
 const mobile = matchMedia('(max-width: 560px)');
 
@@ -100,11 +100,22 @@ const buildDescriptions = {
 };
 let animationFrame = 0;
 let selection = 0;
+let galleryViewer;
+const gallerySurface = document.querySelector('.build-model');
+const galleryMeta = document.querySelector('.build-stage-meta');
+const phaseLabel = document.querySelector('.build-phase');
 
 function showBuildProgress(value) {
   buildProgress.value = Math.round(value);
   buildStage.style.setProperty('--progress', value + '%');
   buildStage.toggleAttribute('data-edge', value === 0 || value === 100);
+  if (galleryViewer && gallerySurface.classList.contains('has-model')) {
+    galleryViewer.setProgress(value / 100);
+    const renovating = buildOptions.querySelector('[aria-pressed="true"]').dataset.build === 'renovation';
+    const phase = value < 23 ? (renovating ? 'Existing shell' : 'Foundation') :
+      value < 46 ? 'Structure' : value < 73 ? (renovating ? 'Fit-out' : 'Enclosure') : 'Finishes';
+    if (phaseLabel.textContent !== phase) phaseLabel.textContent = phase;
+  }
 }
 
 function stopBuildAnimation() {
@@ -125,7 +136,7 @@ reducedMotion.addEventListener('change', () => {
     showBuildProgress(100);
   }
 });
-buildPlay.addEventListener('click', () => {
+function playBuild() {
   if (animationFrame) {
     stopBuildAnimation();
     return;
@@ -140,13 +151,14 @@ buildPlay.addEventListener('click', () => {
   buildPlay.querySelector('span').textContent = 'Ⅱ';
   const start = performance.now();
   function animateBuild(now) {
-    const fraction = Math.min((now - start) / 3000, 1);
+    const fraction = Math.min((now - start) / (galleryViewer ? 6200 : 3000), 1);
     showBuildProgress(100 * (fraction * fraction * (3 - 2 * fraction)));
     if (fraction < 1) animationFrame = requestAnimationFrame(animateBuild);
     else stopBuildAnimation();
   }
   animationFrame = requestAnimationFrame(animateBuild);
-});
+}
+buildPlay.addEventListener('click', playBuild);
 
 buildOptions.addEventListener('click', async (event) => {
   const button = event.target.closest('button[data-build]');
@@ -154,6 +166,19 @@ buildOptions.addEventListener('click', async (event) => {
 
   const currentSelection = ++selection;
   const { build } = button.dataset;
+  if (galleryViewer && gallerySurface.classList.contains('has-model')) {
+    activateBuild(button, build);
+    const name = button.firstChild.textContent.trim();
+    gallerySurface.setAttribute('aria-label', '3D architectural model: ' + name);
+    galleryViewer.setModel(build);
+    buildStage.querySelector('.build-before').src = './assets/' + build + '-started.webp';
+    const finished = buildStage.querySelector('.build-after');
+    finished.src = './assets/' + build + '-finished.webp';
+    finished.alt = name + ', finished';
+    showBuildProgress(100);
+    if (!reducedMotion.matches) playBuild();
+    return;
+  }
   buildDescription.textContent = 'Loading preview…';
   const before = new Image();
   const after = new Image();
@@ -167,16 +192,75 @@ buildOptions.addEventListener('click', async (event) => {
   }
   if (currentSelection !== selection) return;
 
-  stopBuildAnimation();
-  for (const option of buildOptions.querySelectorAll('button')) {
-    option.setAttribute('aria-pressed', String(option === button));
-  }
+  activateBuild(button, build);
   before.className = 'build-before';
   before.alt = '';
   after.className = 'build-after';
   after.alt = 'Completed ' + button.firstChild.textContent.trim().toLowerCase() + ' beside its construction-stage view';
   buildStage.querySelector('.build-before').replaceWith(before);
   buildStage.querySelector('.build-after').replaceWith(after);
-  buildDescription.textContent = buildDescriptions[build];
   showBuildProgress(52);
+});
+
+function activateBuild(button, build) {
+  stopBuildAnimation();
+  for (const option of buildOptions.querySelectorAll('button')) {
+    option.setAttribute('aria-pressed', String(option === button));
+  }
+  buildDescription.textContent = buildDescriptions[build];
+}
+
+async function enableArchitecture() {
+  if (!window.WebGL2RenderingContext) return;
+  const { mountArchitecture } = await import('./architecture-view.js');
+  const heroSurface = document.querySelector('.hero-model');
+  const heroViewer = mountArchitecture(heroSurface, { hero: true });
+
+  if (heroViewer && !reducedMotion.matches) {
+    const start = performance.now();
+    function introduceModel(now) {
+      const time = Math.min((now - start) / 4650, 1);
+      if (reducedMotion.matches || heroSurface.getBoundingClientRect().bottom < 0) {
+        heroViewer.setProgress(1);
+        return;
+      }
+      heroViewer.setProgress(0.33 + 0.67 * time);
+      if (time < 1) requestAnimationFrame(introduceModel);
+    }
+    requestAnimationFrame(introduceModel);
+  }
+
+  function prepareGallery() {
+    galleryViewer = mountArchitecture(gallerySurface);
+    if (!galleryViewer) return;
+    const active = buildOptions.querySelector('[aria-pressed="true"]');
+    galleryViewer.setModel(active.dataset.build);
+    gallerySurface.setAttribute('aria-label', '3D architectural model: ' + active.firstChild.textContent.trim());
+    galleryMeta.hidden = false;
+    showBuildProgress(100);
+    galleryMeta.addEventListener('click', (event) => {
+      const turn = event.target.closest('button[data-turn]');
+      if (turn) galleryViewer.rotate(Number(turn.dataset.turn) * 0.26);
+    });
+  }
+
+  if (!('IntersectionObserver' in window)) {
+    prepareGallery();
+    return;
+  }
+  const galleryObserver = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) {
+      if (galleryViewer && animationFrame) stopBuildAnimation();
+      return;
+    }
+    if (galleryViewer) return;
+    prepareGallery();
+    if (galleryViewer && !reducedMotion.matches) playBuild();
+    if (!galleryViewer) galleryObserver.disconnect();
+  }, { threshold: 0.36 });
+  galleryObserver.observe(buildStage);
+}
+
+enableArchitecture().catch(() => {
+  // The existing image comparison stays available if the 3D module cannot render.
 });

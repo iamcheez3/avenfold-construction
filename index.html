@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=builds">
-  <script src="./main.js?v=builds" defer></script>
+  <link rel="stylesheet" href="./style.css?v=motion">
+  <script src="./main.js?v=motion" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#content">Skip to content</a>
@@ -32,6 +32,7 @@
   <main id="content">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-photo"></div>
+      <div class="hero-model" aria-hidden="true"></div>
       <div class="hero-copy">
         <p class="eyebrow"><span></span> CUSTOM HOME BUILDERS</p>
         <h1 id="hero-title">Well built.<br><em>Well lived.</em></h1>
@@ -40,7 +41,7 @@
       </div>
       <div class="hero-foot">
         <a href="#work"><span aria-hidden="true">↓</span> SCROLL TO EXPLORE</a>
-        <span>THE PAVILION <i></i> CONCEPT RESIDENCE</span>
+        <span>THE PAVILION <i></i> CUSTOM HOME CONCEPT</span>
       </div>
     </section>
 
@@ -51,7 +52,7 @@
             <p class="eyebrow"><span></span> CONSTRUCTION IN MOTION</p>
             <h2 id="builds-title">Watch it <em>take shape.</em></h2>
           </div>
-          <p>See how a framed or stripped-back space becomes a finished building. Explore four illustrated construction concepts.</p>
+          <p>Rotate four architectural models and follow each build from the foundation or existing shell through to the finishes.</p>
         </div>
 
         <div class="build-grid">
@@ -69,11 +70,19 @@
               <img class="build-before" src="./assets/house-started.webp" width="768" height="512" alt="" loading="lazy">
               <img class="build-after" src="./assets/house-finished.webp" width="768" height="512" alt="Completed custom home, shown beside its exposed timber frame" loading="lazy">
               <div class="build-divider" aria-hidden="true"></div>
+              <div class="build-model" role="img" aria-label="3D architectural model of a custom home"></div>
+              <div class="build-stage-meta" hidden>
+                <span class="build-phase">Finishes</span>
+                <div class="build-orbit" role="group" aria-label="Rotate model">
+                  <button type="button" data-turn="-1" aria-label="Rotate model left">&#8630;</button>
+                  <button type="button" data-turn="1" aria-label="Rotate model right">&#8631;</button>
+                </div>
+              </div>
             </div>
             <figcaption class="build-controls" hidden>
               <button class="build-play" type="button">Play transformation <span aria-hidden="true">▶</span></button>
               <div class="build-range">
-                <label class="sr-only" for="build-progress">Show percentage of completed building</label>
+                <label class="sr-only" for="build-progress">Construction timeline</label>
                 <input id="build-progress" type="range" min="0" max="100" value="52">
                 <div aria-hidden="true"><span>UNDER CONSTRUCTION</span><span>COMPLETED</span></div>
               </div>
@@ -185,7 +194,7 @@
       <a class="brand" href="#top" aria-label="Avenfold Construction home">
         <img src="./assets/mark.svg" alt="" width="34" height="34"><span>Avenfold<small>CONSTRUCTION</small></span>
       </a>
-      <p>Concept portfolio with AI-generated imagery.</p>
+      <p>Concept portfolio with original 3D models and AI-generated imagery.</p>
       <a class="text-link" href="#top">Back to top <span aria-hidden="true">↑</span></a>
     </div>
   </footer>

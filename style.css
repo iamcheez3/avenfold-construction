@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   --paper: #f5f2eb;
   --ink: #272921;
   --dark: #252921;
@@ -193,4 +193,60 @@ body:has(dialog[open]) { overflow: hidden; }
   .build-options button { font-size: 1.43rem; }
   .build-controls { flex-direction: column; }
   .build-range { width: 100%; }
+}
+
+/* The existing photographic scenes stay visible until WebGL draws a model. */
+.hero:has(.hero-model.has-model) {
+  background: radial-gradient(ellipse at 75% 41%, #4b4c3a, #272b23 47%, #191d17 88%);
+}
+.hero:has(.hero-model.has-model) .hero-photo { opacity: 0; }
+.hero:has(.hero-model.has-model)::after {
+  background: linear-gradient(90deg, #1d2019f0, #1d2019a0 27%, #1d201900 53%),
+    linear-gradient(0deg, #191d17c9, transparent 24%);
+}
+.hero:has(.hero-model.has-model) h1 { font-size: clamp(5rem, 9vw, 9rem); }
+.hero-model {
+  visibility: hidden; position: absolute; inset: 9% 0 4% 36%; z-index: -1;
+  mask-image: linear-gradient(90deg, transparent, #000 13%, #000 91%, transparent),
+    linear-gradient(0deg, transparent, #000 15%, #000 87%, transparent);
+  mask-composite: intersect;
+}
+.hero-model.has-model { visibility: visible; }
+.hero-model canvas, .build-model canvas { display: block; width: 100%; height: 100%; }
+.build-model {
+  position: absolute; inset: 0; opacity: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 46% 37%, #555545, #2f342a 53%, #282d25 88%);
+}
+.build-model.has-model { opacity: 1; pointer-events: auto; }
+.build-model.has-model canvas { cursor: grab; touch-action: pan-y; }
+.build-model.has-model canvas:active { cursor: grabbing; }
+.build-stage-meta {
+  position: absolute; inset: .9rem .9rem auto; display: flex; justify-content: space-between; align-items: center;
+  gap: .45rem; pointer-events: none; color: #fff2d9;
+}
+.build-stage:has(.build-model:not(.has-model)) .build-stage-meta { display: none; }
+.build-phase {
+  background: #272b23e6; border: 1px solid #d7c19359; padding: .3rem .55rem;
+  font-size: .62rem; text-transform: uppercase; letter-spacing: .12em; font-weight: 700;
+}
+.build-orbit { display: flex; gap: .35rem; pointer-events: auto; }
+.build-orbit button {
+  background: #272b23e6; color: #fff2d9; border: 1px solid #d7c19375;
+  width: 2.3rem; height: 2.3rem; display: grid; place-items: center; font-size: 1.18rem; line-height: 1;
+}
+.build-orbit button:hover { background: #535644; }
+@media (max-width: 900px) {
+  .hero-model { inset: 14% -15% 1% 33%; }
+}
+@media (max-width: 650px) {
+  .hero:has(.hero-model.has-model) {
+    min-height: min(900px, 108svh); align-content: start;
+    background: radial-gradient(ellipse at 52% 73%, #4b4c3a, #262a22 54%, #1c2119 90%);
+  }
+  .hero:has(.hero-model.has-model)::after { background: linear-gradient(0deg, #191d17af, transparent 29%); }
+  .hero-model { inset: auto -6% 6%; height: 46%; }
+  .hero:has(.hero-model.has-model) .hero-copy { position: relative; }
+  .hero:has(.hero-model.has-model) h1 { font-size: clamp(4rem, 15vw, 6rem); }
+  .build-stage:has(.build-model.has-model) img { aspect-ratio: 1.24; }
+  .build-stage-meta { inset: .6rem .6rem auto; }
 }
