@@ -86,8 +86,6 @@ brief.addEventListener('submit', (event) => {
 });
 
 const buildStage = document.querySelector('.build-stage');
-const buildBefore = buildStage.querySelector('.build-before');
-const buildAfter = buildStage.querySelector('.build-after');
 const buildOptions = document.querySelector('.build-options');
 const buildControls = document.querySelector('.build-controls');
 const buildDescription = document.querySelector('.build-description');
@@ -156,6 +154,7 @@ buildOptions.addEventListener('click', async (event) => {
 
   const currentSelection = ++selection;
   const { build } = button.dataset;
+  buildDescription.textContent = 'Loading preview…';
   const before = new Image();
   const after = new Image();
   before.src = './assets/' + build + '-started.webp';
@@ -172,9 +171,12 @@ buildOptions.addEventListener('click', async (event) => {
   for (const option of buildOptions.querySelectorAll('button')) {
     option.setAttribute('aria-pressed', String(option === button));
   }
-  buildBefore.src = before.src;
-  buildAfter.src = after.src;
-  buildAfter.alt = 'Completed ' + button.firstChild.textContent.trim().toLowerCase() + ' beside its construction-stage view';
+  before.className = 'build-before';
+  before.alt = '';
+  after.className = 'build-after';
+  after.alt = 'Completed ' + button.firstChild.textContent.trim().toLowerCase() + ' beside its construction-stage view';
+  buildStage.querySelector('.build-before').replaceWith(before);
+  buildStage.querySelector('.build-after').replaceWith(after);
   buildDescription.textContent = buildDescriptions[build];
   showBuildProgress(52);
 });
